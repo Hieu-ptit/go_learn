@@ -1,0 +1,30 @@
+syntax = "proto3";
+
+package orderservice;
+
+option go_package = "order-service-go/proto";
+
+service OrderService {
+  rpc CreateOrder(CreateEventOrderRequest) returns (OrderEventResponse);
+  rpc GetOrder(GetOrderEventRequest) returns (OrderEventResponse);
+}
+
+message CreateEventOrderRequest {
+  string customer_name = 1;
+  string customer_email = 2;
+  string shipping_address = 3;
+}
+
+message GetOrderEventRequest {
+  int64 id = 1;
+}
+
+message OrderEventResponse {
+  int64 id = 1;
+  string customer_name = 2;
+  string customer_email = 3;
+  string shipping_address = 4;
+  double total_amount = 5;
+  string status = 6;
+  string created_at = 7;
+}
