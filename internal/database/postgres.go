@@ -33,6 +33,32 @@ func NewPostgresDB(cfg *config.Config) (*sql.DB, error) {
 	return db, nil
 }
 
+// InitSchema initializes the database schema
+func InitSchema(db *sql.DB) error {
+	query := `
+	CREATE TABLE IF NOT EXISTS customers (
+		id SERIAL PRIMARY KEY,
+		name VARCHAR(255) NOT NULL,
+		email VARCHAR(255) NOT NULL UNIQUE,
+		phone VARCHAR(50),
+		address TEXT,
+		created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+		updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+	);
+
+	CREATE INDEX IF NOT EXISTS idx_customers_email ON customers(email);
+	CREATE INDEX IF NOT EXISTS idx_customers_created_at ON customers(created_at DESC);
+	`
+
+	_, err := db.Exec(query)
+	if err != nil {
+		return fmt.Errorf("failed to create schema: %w", err)
+	}
+
+	log.Println("Database schema initialized successfully")
+	return nil
+}
+
 func createTableIfNotExists(db *sql.DB) error {
 	query := `
 	CREATE TABLE IF NOT EXISTS orders (
@@ -52,5 +78,14 @@ func createTableIfNotExists(db *sql.DB) error {
 	}
 
 	log.Println("✅ Table 'orders' is ready")
+	return nil
+}
+
+// Close closes the database connection
+func Close(db *sql.DB) error {
+	if err := db.Close(); err != nil {
+		return fmt.Errorf("failed to close database: %w", err)
+	}
+	log.Println("Database connection closed")
 	return nil
 }
